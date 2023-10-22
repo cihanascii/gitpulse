@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitPulse - Repository Analytics</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <nav class="sidebar">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                </svg>
+                <span>GitPulse</span>
+            </div>
+
+            <div class="repo-input-section">
+                <label for="repo-url">Repository</label>
+                <div class="input-group">
+                    <input type="text" id="repo-url" placeholder="owner/repo or full URL">
+                    <button id="analyze-btn">Analyze</button>
+                </div>
+                <div class="quick-repos">
+                    <span>Try:</span>
+                    <button class="quick-repo" data-repo="facebook/react">react</button>
+                    <button class="quick-repo" data-repo="vuejs/vue">vue</button>
+                    <button class="quick-repo" data-repo="microsoft/vscode">vscode</button>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <button class="nav-item active" data-tab="overview">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    Overview
+                </button>
+                <button class="nav-item" data-tab="commits">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <line x1="1.05" y1="12" x2="7" y2="12"></line>
+                        <line x1="17.01" y1="12" x2="22.96" y2="12"></line>
+                    </svg>
+                    Commits
+                </button>
+                <button class="nav-item" data-tab="contributors">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    Contributors
+                </button>
+                <button class="nav-item" data-tab="activity">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                    Activity
+                </button>
+                <button class="nav-item" data-tab="languages">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                    Languages
+                </button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div class="loading-overlay" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing repository...</p>
+            </div>
+
+            <div class="content-wrapper">
+                <!-- Overview Tab -->
+                <section class="tab-content active" id="tab-overview">
+                    <header class="page-header">
+                        <div class="repo-info">
+                            <h1 id="repo-name">Select a Repository</h1>
+                            <p id="repo-description">Enter a GitHub repository to analyze its metrics and activity</p>
+                        </div>
+                        <div class="repo-stats" id="repo-stats"></div>
+                    </header>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon stars">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                </svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stars-count">--</span>
+                                <span class="stat-label">Stars</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon forks">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="18" r="3"></circle>
+                                    <circle cx="6" cy="6" r="3"></circle>
+                                    <circle cx="18" cy="6" r="3"></circle>
+                                    <path d="M18 9v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"></path>
+                                    <path d="M12 12v3"></path>
+                                </svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="forks-count">--</span>
+                                <span class="stat-label">Forks</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon issues">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                </svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="issues-count">--</span>
+                                <span class="stat-label">Open Issues</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon watchers">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="watchers-count">--</span>
+                                <span class="stat-label">Watchers</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <h3>Commit Activity (Last Year)</h3>
+                            <canvas id="commit-chart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Code Frequency</h3>
+                            <canvas id="code-frequency-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="info-cards">
+                        <div class="info-card">
+                            <h3>Repository Details</h3>
+                            <div class="info-list" id="repo-details">
+                                <div class="info-row">
+                                    <span>Created</span>
+                                    <span id="created-at">--</span>
+                                </div>
+                                <div class="info-row">
+                                    <span>Last Updated</span>
+                                    <span id="updated-at">--</span>
+                                </div>
+                                <div class="info-row">
+                                    <span>Default Branch</span>
+                                    <span id="default-branch">--</span>
+                                </div>
+                                <div class="info-row">
+                                    <span>License</span>
+                                    <span id="license">--</span>
+                                </div>
+                                <div class="info-row">
+                                    <span>Size</span>
+                                    <span id="repo-size">--</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <h3>Topics</h3>
+                            <div class="topics-list" id="topics-list">
+                                <span class="topic-placeholder">No topics</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Commits Tab -->
+                <section class="tab-content" id="tab-commits">
+                    <header class="page-header">
+                        <h1>Commit History</h1>
+                        <p>Recent commits and patterns</p>
+                    </header>
+
+                    <div class="commit-stats-row">
+                        <div class="mini-stat">
+                            <span class="mini-stat-value" id="total-commits">--</span>
+                            <span class="mini-stat-label">Total Commits</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-value" id="commits-week">--</span>
+                            <span class="mini-stat-label">This Week</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-value" id="avg-commits">--</span>
+                            <span class="mini-stat-label">Avg/Week</span>
+                        </div>
+                    </div>
+
+                    <div class="chart-card full-width">
+                        <h3>Contribution Heatmap</h3>
+                        <div class="heatmap-container">
+                            <div class="heatmap" id="commit-heatmap"></div>
+                            <div class="heatmap-legend">
+                                <span>Less</span>
+                                <div class="legend-boxes">
+                                    <div class="legend-box" style="background: #161b22"></div>
+                                    <div class="legend-box" style="background: #0e4429"></div>
+                                    <div class="legend-box" style="background: #006d32"></div>
+                                    <div class="legend-box" style="background: #26a641"></div>
+                                    <div class="legend-box" style="background: #39d353"></div>
+                                </div>
+                                <span>More</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card full-width">
+                        <h3>Recent Commits</h3>
+                        <div class="commits-list" id="commits-list">
+                            <p class="placeholder-text">Analyze a repository to see commits</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Contributors Tab -->
+                <section class="tab-content" id="tab-contributors">
+                    <header class="page-header">
+                        <h1>Contributors</h1>
+                        <p>People who make this project possible</p>
+                    </header>
+
+                    <div class="contributors-grid" id="contributors-grid">
+                        <p class="placeholder-text">Analyze a repository to see contributors</p>
+                    </div>
+                </section>
+
+                <!-- Activity Tab -->
+                <section class="tab-content" id="tab-activity">
+                    <header class="page-header">
+                        <h1>Activity Insights</h1>
+                        <p>When and how development happens</p>
+                    </header>
+
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <h3>Commits by Day of Week</h3>
+                            <canvas id="day-chart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Commits by Hour</h3>
+                            <canvas id="hour-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card full-width">
+                        <h3>Punch Card (Day vs Hour)</h3>
+                        <div class="punch-card" id="punch-card"></div>
+                    </div>
+                </section>
+
+                <!-- Languages Tab -->
+                <section class="tab-content" id="tab-languages">
+                    <header class="page-header">
+                        <h1>Languages</h1>
+                        <p>Technology breakdown</p>
+                    </header>
+
+                    <div class="languages-container">
+                        <div class="chart-card">
+                            <h3>Language Distribution</h3>
+                            <canvas id="language-chart"></canvas>
+                        </div>
+                        <div class="languages-breakdown" id="languages-breakdown">
+                            <p class="placeholder-text">Analyze a repository to see languages</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
